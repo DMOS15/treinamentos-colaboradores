@@ -2,11 +2,17 @@ name: Sincronizar Portal Corporativo
 
 on:
   schedule:
-    - cron: '0 * * * *' # Executa a cada hora
-  workflow_dispatch: # Permite acionamento manual
+    # Minuto 17 (fora do minuto 0, que é o horário mais disputado do GitHub e tem mais atrasos)
+    - cron: '17 * * * *'
+  workflow_dispatch: # Permite acionamento manual e pelo Make.com (API do GitHub)
 
 permissions:
   contents: write
+
+# Evita duas sincronizações ao mesmo tempo (ex.: cron + disparo do Make.com)
+concurrency:
+  group: sincronizar-portal
+  cancel-in-progress: false
 
 jobs:
   atualizar-dados:
@@ -14,15 +20,20 @@ jobs:
 
     steps:
       - name: Baixar o repositório
-        uses: actions/checkout@v3
+        uses: actions/checkout@v4
 
       - name: Puxar arquivo de dados JDE (dados.json)
-        run: curl -L "https://drive.google.com/uc?export=download&id=1LWmsjkF22MP7aPUEUEVlx4gmnhniGCre" -o dados.json
+        run: |
+          curl -fL "https://drive.google.com/uc?export=download&id=1LWmsjkF22MP7aPUEUEVlx4gmnhniGCre" -o dados.novo.json
+          python3 -c "import json,sys; json.load(open(sys.argv[1], encoding='utf-8-sig'))" dados.novo.json || { echo "dados.json baixado não é um JSON válido; mantendo a versão anterior." >&2; exit 1; }
+          mv -f dados.novo.json dados.json
 
       - name: Puxar arquivo de dados Terceiros (dados_terceiros.json)
         run: |
           CONFIRM=$(wget --save-cookies /tmp/cookies.txt --keep-session-cookies --no-check-certificate "https://docs.google.com/uc?export=download&id=197gFLegGBeNAzg-TJii4cBAr5FQbjZAw" -qO- | sed -rn 's/.*confirm=([0-9A-Za-z_]+).*/\1\n/p')
-          wget --load-cookies /tmp/cookies.txt "https://docs.google.com/uc?export=download&confirm=$CONFIRM&id=197gFLegGBeNAzg-TJii4cBAr5FQbjZAw" -O dados_terceiros.json
+          wget --load-cookies /tmp/cookies.txt "https://docs.google.com/uc?export=download&confirm=$CONFIRM&id=197gFLegGBeNAzg-TJii4cBAr5FQbjZAw" -O dados_terceiros.novo.json
+          python3 -c "import json,sys; json.load(open(sys.argv[1], encoding='utf-8-sig'))" dados_terceiros.novo.json || { echo "dados_terceiros.json baixado não é um JSON válido; mantendo a versão anterior." >&2; exit 1; }
+          mv -f dados_terceiros.novo.json dados_terceiros.json
 
       - name: Puxar novos HTMLs (Pasta Colaboradores)
         run: |
@@ -78,4 +89,5 @@ jobs:
           git config --global user.email "action@github.com"
           git add dados.json dados_terceiros.json colaboradores/
           git commit -m "Automação: Atualizando base JDE, base Terceiros e páginas de colaboradores" || exit 0
+          git pull --rebase origin main
           git push
