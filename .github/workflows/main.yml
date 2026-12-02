@@ -35,60 +35,31 @@ jobs:
           python3 -c "import json,sys; d=json.load(open(sys.argv[1], encoding='utf-8-sig')); assert isinstance(d,list) and len(d)>=int(sys.argv[2]), 'poucas linhas: %d' % len(d)" dados_terceiros.novo.json 500 || { echo "dados_terceiros.json baixado não é um JSON válido ou veio incompleto; mantendo a versão anterior." >&2; exit 1; }
           mv -f dados_terceiros.novo.json dados_terceiros.json
 
-      - name: Puxar novos HTMLs (Pasta Colaboradores)
+      - name: Gerar HTMLs dos colaboradores novos (sem Drive)
         run: |
-          pip install gdown
-          gdown --folder "https://drive.google.com/drive/folders/1kN-z2xY_1_K_UD0j-I93YzzK8-acKc4u" -O pasta_temp
-          
-          # Cria a pasta colaboradores no GitHub caso não exista e move os arquivos novos para lá
+          # A pagina de cada pessoa e identica: o app.js le o numero do nome do arquivo.
+          # So cria arquivos que ainda NAO existem; os existentes (QR codes) nunca sao alterados.
           mkdir -p colaboradores
-          cp -f pasta_temp/* colaboradores/ 2>/dev/null || true
-
-          # Mantém o tema e o rodapé compartilhados nas páginas regeneradas.
-          for file in colaboradores/*.html; do
-            [ -f "$file" ] || continue
-            if ! grep -q 'shecard-ui.js' "$file"; then
-              if ! grep -q '</head>' "$file"; then
-                echo "Tag </head> não encontrada em $file" >&2
-                exit 1
-              fi
-              sed -i '/<\/head>/i <script src="../shecard-ui.js"></script>' "$file"
-            fi
-            if ! grep -q 'rel="icon"' "$file"; then
-              if ! grep -q '</head>' "$file"; then
-                echo "Tag </head> não encontrada em $file" >&2
-                exit 1
-              fi
-              sed -i '/<\/head>/i\
-              <link rel="icon" type="image/svg+xml" href="../assets/logo/favicon.svg?v=7a4a0f2">\
-              <link rel="icon" type="image/png" sizes="32x32" href="../assets/logo/favicon-32.png?v=7a4a0f2">\
-              <link rel="icon" type="image/png" sizes="16x16" href="../assets/logo/favicon-16.png?v=7a4a0f2">\
-              <link rel="icon" type="image/png" sizes="32x32" href="../assets/logo/favicon-32x32.png?v=7a4a0f2">\
-              <link rel="icon" type="image/png" sizes="16x16" href="../assets/logo/favicon-16x16.png?v=7a4a0f2">\
-              <link rel="shortcut icon" href="../assets/logo/favicon.ico?v=7a4a0f2">\
-              <link rel="apple-touch-icon" href="../assets/logo/apple-touch-icon.png?v=7a4a0f2">\
-              <link rel="manifest" href="../site.webmanifest?v=7a4a0f2">\
-              <meta name="theme-color" content="#3F3A31">' "$file"
-            fi
-            sed -i \
-              -e 's|\(?v=7a4a0f2\)>|\1">|g' \
-              -e 's|href="../styles.css"|href="../styles.css?v=7a4a0f2"|g' \
-              -e 's|href="../assets/logo/favicon.svg"|href="../assets/logo/favicon.svg?v=7a4a0f2"|g' \
-              -e 's|href="../assets/logo/favicon-32.png"|href="../assets/logo/favicon-32.png?v=7a4a0f2"|g' \
-              -e 's|href="../assets/logo/favicon-16.png"|href="../assets/logo/favicon-16.png?v=7a4a0f2"|g' \
-              -e 's|href="../assets/logo/favicon-32x32.png"|href="../assets/logo/favicon-32x32.png?v=7a4a0f2"|g' \
-              -e 's|href="../assets/logo/favicon-16x16.png"|href="../assets/logo/favicon-16x16.png?v=7a4a0f2"|g' \
-              -e 's|href="../assets/logo/favicon.ico"|href="../assets/logo/favicon.ico?v=7a4a0f2"|g' \
-              -e 's|href="../assets/logo/apple-touch-icon.png"|href="../assets/logo/apple-touch-icon.png?v=7a4a0f2"|g' \
-              -e 's|href="../site.webmanifest"|href="../site.webmanifest?v=7a4a0f2"|g' \
-              "$file"
-          done
+          python3 -I - <<'PY'
+          import json, re, os, sys
+          dados = json.load(open('dados.json', encoding='utf-8-sig'))
+          modelo = open('modelo-colaborador.html', encoding='utf-8').read()
+          novos = []
+          for nome in sorted({d.get('NOME_ARQUIVO', '') for d in dados}):
+              if not re.fullmatch(r'\d+_[^\W_][\w]*(_[\w]+)*', nome or ''):
+                  continue
+              caminho = os.path.join('colaboradores', nome + '.html')
+              if not os.path.exists(caminho):
+                  open(caminho, 'w', encoding='utf-8', newline='\n').write(modelo)
+                  novos.append(nome)
+          print('HTMLs novos criados:', novos if novos else 'nenhum')
+          PY
 
       - name: Commit e Push para o GitHub
         run: |
           git config --global user.name "GitHub Action Bot"
           git config --global user.email "action@github.com"
-          git add dados.json dados_terceiros.json colaboradores/
+          git add dados.json dados_terceiros.json colaboradores/ modelo-colaborador.html
           git commit -m "Automação: Atualizando base JDE, base Terceiros e páginas de colaboradores" || exit 0
           git pull --rebase origin main
           git push
