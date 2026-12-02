@@ -71,6 +71,7 @@ jobs:
               <meta name="theme-color" content="#3F3A31">' "$file"
             fi
             sed -i \
+              -e 's|\(?v=7a4a0f2\)>|\1">|g' \
               -e 's|href="../styles.css"|href="../styles.css?v=7a4a0f2"|g' \
               -e 's|href="../assets/logo/favicon.svg"|href="../assets/logo/favicon.svg?v=7a4a0f2"|g' \
               -e 's|href="../assets/logo/favicon-32.png"|href="../assets/logo/favicon-32.png?v=7a4a0f2"|g' \
