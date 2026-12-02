@@ -25,14 +25,14 @@ jobs:
       - name: Puxar arquivo de dados JDE (dados.json)
         run: |
           curl -fL "https://drive.google.com/uc?export=download&id=1LWmsjkF22MP7aPUEUEVlx4gmnhniGCre" -o dados.novo.json
-          python3 -c "import json,sys; json.load(open(sys.argv[1], encoding='utf-8-sig'))" dados.novo.json || { echo "dados.json baixado não é um JSON válido; mantendo a versão anterior." >&2; exit 1; }
+          python3 -c "import json,sys; d=json.load(open(sys.argv[1], encoding='utf-8-sig')); assert isinstance(d,list) and len(d)>=int(sys.argv[2]), 'poucas linhas: %d' % len(d)" dados.novo.json 500 || { echo "dados.json baixado não é um JSON válido ou veio incompleto; mantendo a versão anterior." >&2; exit 1; }
           mv -f dados.novo.json dados.json
 
       - name: Puxar arquivo de dados Terceiros (dados_terceiros.json)
         run: |
           CONFIRM=$(wget --save-cookies /tmp/cookies.txt --keep-session-cookies --no-check-certificate "https://docs.google.com/uc?export=download&id=197gFLegGBeNAzg-TJii4cBAr5FQbjZAw" -qO- | sed -rn 's/.*confirm=([0-9A-Za-z_]+).*/\1\n/p')
           wget --load-cookies /tmp/cookies.txt "https://docs.google.com/uc?export=download&confirm=$CONFIRM&id=197gFLegGBeNAzg-TJii4cBAr5FQbjZAw" -O dados_terceiros.novo.json
-          python3 -c "import json,sys; json.load(open(sys.argv[1], encoding='utf-8-sig'))" dados_terceiros.novo.json || { echo "dados_terceiros.json baixado não é um JSON válido; mantendo a versão anterior." >&2; exit 1; }
+          python3 -c "import json,sys; d=json.load(open(sys.argv[1], encoding='utf-8-sig')); assert isinstance(d,list) and len(d)>=int(sys.argv[2]), 'poucas linhas: %d' % len(d)" dados_terceiros.novo.json 500 || { echo "dados_terceiros.json baixado não é um JSON válido ou veio incompleto; mantendo a versão anterior." >&2; exit 1; }
           mv -f dados_terceiros.novo.json dados_terceiros.json
 
       - name: Puxar novos HTMLs (Pasta Colaboradores)
@@ -71,15 +71,15 @@ jobs:
               <meta name="theme-color" content="#3F3A31">' "$file"
             fi
             sed -i \
-              -e 's|href="../styles.css"|href="../styles.css?v=7a4a0f2|g' \
-              -e 's|href="../assets/logo/favicon.svg"|href="../assets/logo/favicon.svg?v=7a4a0f2|g' \
-              -e 's|href="../assets/logo/favicon-32.png"|href="../assets/logo/favicon-32.png?v=7a4a0f2|g' \
-              -e 's|href="../assets/logo/favicon-16.png"|href="../assets/logo/favicon-16.png?v=7a4a0f2|g' \
-              -e 's|href="../assets/logo/favicon-32x32.png"|href="../assets/logo/favicon-32x32.png?v=7a4a0f2|g' \
-              -e 's|href="../assets/logo/favicon-16x16.png"|href="../assets/logo/favicon-16x16.png?v=7a4a0f2|g' \
-              -e 's|href="../assets/logo/favicon.ico"|href="../assets/logo/favicon.ico?v=7a4a0f2|g' \
-              -e 's|href="../assets/logo/apple-touch-icon.png"|href="../assets/logo/apple-touch-icon.png?v=7a4a0f2|g' \
-              -e 's|href="../site.webmanifest"|href="../site.webmanifest?v=7a4a0f2|g' \
+              -e 's|href="../styles.css"|href="../styles.css?v=7a4a0f2"|g' \
+              -e 's|href="../assets/logo/favicon.svg"|href="../assets/logo/favicon.svg?v=7a4a0f2"|g' \
+              -e 's|href="../assets/logo/favicon-32.png"|href="../assets/logo/favicon-32.png?v=7a4a0f2"|g' \
+              -e 's|href="../assets/logo/favicon-16.png"|href="../assets/logo/favicon-16.png?v=7a4a0f2"|g' \
+              -e 's|href="../assets/logo/favicon-32x32.png"|href="../assets/logo/favicon-32x32.png?v=7a4a0f2"|g' \
+              -e 's|href="../assets/logo/favicon-16x16.png"|href="../assets/logo/favicon-16x16.png?v=7a4a0f2"|g' \
+              -e 's|href="../assets/logo/favicon.ico"|href="../assets/logo/favicon.ico?v=7a4a0f2"|g' \
+              -e 's|href="../assets/logo/apple-touch-icon.png"|href="../assets/logo/apple-touch-icon.png?v=7a4a0f2"|g' \
+              -e 's|href="../site.webmanifest"|href="../site.webmanifest?v=7a4a0f2"|g' \
               "$file"
           done
 
