@@ -1671,3 +1671,161 @@ tbody tr:nth-child(even):hover {
         padding-left: 14px;
     }
 }
+
+/* ===== Ajustes de celular (auditoria 05/12/2026) ===== */
+@media (max-width: 700px) {
+    /* O flex-basis de 170px virava ALTURA quando o cabeçalho da lista está em coluna: gerava o grande espaço vazio. */
+    .directory-heading {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+    }
+
+    .directory-heading > div:first-child,
+    .directory-sort,
+    .result-count {
+        flex: 0 0 auto;
+        width: auto;
+    }
+
+    .result-count {
+        align-self: flex-start;
+        margin-left: 0;
+    }
+
+    .directory-sort {
+        width: 100%;
+    }
+
+    /* Cabeçalho: logo em cima e os 3 botões organizados em grade */
+    .header {
+        padding: 14px 16px;
+    }
+
+    .header-inner {
+        gap: 12px;
+        align-items: stretch;
+    }
+
+    .header .brand {
+        justify-content: flex-start;
+    }
+
+    .header-actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        width: 100%;
+        align-items: stretch;
+    }
+
+    .header-actions > a,
+    .header-actions .theme-toggle {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 42px;
+        padding: 8px 10px;
+        font-size: 12px;
+        text-align: center;
+    }
+
+    .header-actions > a:last-child:nth-child(odd) {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (max-width: 380px) {
+    .header-actions {
+        display: grid;
+        flex-direction: initial;
+    }
+}
+
+/* Tabelas de treinamentos viram cartões: status e datas visíveis sem arrastar para o lado */
+@media (max-width: 767px) {
+    .table-scroll {
+        max-height: none;
+        overflow: visible;
+        border: 0;
+        box-shadow: none;
+        background: transparent;
+    }
+
+    .table-scroll table,
+    .table-scroll tbody {
+        display: block;
+        min-width: 0;
+        width: 100%;
+    }
+
+    .table-scroll thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+    }
+
+    .table-scroll tbody tr {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        grid-template-areas:
+            "nome nome"
+            "treino vence"
+            "status status";
+        gap: 8px 12px;
+        margin: 0 0 10px;
+        padding: 12px 14px;
+        background: var(--table-row-alt);
+        border: 1px solid rgba(211, 186, 145, 0.72);
+        border-radius: 11px;
+        box-shadow: 0 2px 8px rgba(70, 51, 40, 0.04);
+    }
+
+    .table-scroll tbody tr:last-child {
+        margin-bottom: 0;
+    }
+
+    .table-scroll td {
+        display: block;
+        padding: 0;
+        border: 0;
+        white-space: normal;
+        overflow-wrap: anywhere;
+        font-size: 13px;
+    }
+
+    .table-scroll td:nth-child(1) {
+        grid-area: nome;
+        font-size: 14px;
+        font-weight: 700;
+        line-height: 1.35;
+    }
+
+    .table-scroll td:nth-child(2) { grid-area: treino; }
+    .table-scroll td:nth-child(3) { grid-area: vence; }
+    .table-scroll td:nth-child(4) { grid-area: status; }
+
+    .table-scroll td:nth-child(2)::before,
+    .table-scroll td:nth-child(3)::before {
+        display: block;
+        margin-bottom: 2px;
+        color: var(--muted);
+        font-size: 10px;
+        font-weight: 800;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+    }
+
+    .table-scroll td:nth-child(2)::before { content: "Treinado em"; }
+    .table-scroll td:nth-child(3)::before { content: "Vence em"; }
+
+    .table-scroll .badge {
+        width: 100%;
+        justify-content: center;
+        min-height: 30px;
+        font-weight: 800;
+    }
+}
