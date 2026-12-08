@@ -1830,20 +1830,19 @@ tbody tr:nth-child(even):hover {
     }
 }
 
-/* Botão destacado: Portal Geral de Sites */
+/* Botão destacado: Portal Geral de Sites (paleta JDE: Freedom + Doppio) */
 .header-actions > a[href*="portal-sites"] {
     display: inline-flex;
     align-items: center;
     gap: 8px;
     padding: 10px 16px;
-    color: #fff;
+    color: #3F3A31;
     font-size: 13px;
     font-weight: 800;
-    background: linear-gradient(120deg, #F97316, #DB2777 55%, #7C3AED);
-    border: 2px solid rgba(255, 255, 255, 0.85);
+    background: #CC902D;
+    border: 2px solid #FCF9F4;
     border-radius: 999px;
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
-    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+    box-shadow: 0 4px 14px rgba(63, 58, 49, 0.45);
     transition: transform 160ms ease, box-shadow 160ms ease;
 }
 
@@ -1852,15 +1851,15 @@ tbody tr:nth-child(even):hover {
     width: 18px;
     height: 18px;
     flex: 0 0 auto;
-    background: no-repeat center / contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23fff'%3E%3Crect x='3' y='3' width='8' height='8' rx='2'/%3E%3Crect x='13' y='3' width='8' height='8' rx='2'/%3E%3Crect x='3' y='13' width='8' height='8' rx='2'/%3E%3Crect x='13' y='13' width='8' height='8' rx='2' opacity='.75'/%3E%3C/svg%3E");
+    background: no-repeat center / contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%233F3A31'%3E%3Crect x='3' y='3' width='8' height='8' rx='2'/%3E%3Crect x='13' y='3' width='8' height='8' rx='2'/%3E%3Crect x='3' y='13' width='8' height='8' rx='2'/%3E%3Crect x='13' y='13' width='8' height='8' rx='2' opacity='.75'/%3E%3C/svg%3E");
 }
 
 .header-actions > a[href*="portal-sites"]:hover,
 .header-actions > a[href*="portal-sites"]:focus-visible {
-    color: #fff;
-    background: linear-gradient(120deg, #FB923C, #EC4899 55%, #8B5CF6);
-    border-color: #fff;
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+    color: #3F3A31;
+    background: #CC902D;
+    border-color: #FCF9F4;
+    box-shadow: 0 8px 20px rgba(63, 58, 49, 0.55);
     transform: translateY(-2px);
 }
 
